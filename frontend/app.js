@@ -241,14 +241,7 @@ function models() {
   modal(
     "Preparar cérebro",
     "<p>Confira os arquivos antes de criar. Notas existentes serão mantidas.</p>" +
-      Object.entries({
-        blank: "Em branco",
-        minimal: "Cérebro mínimo",
-        research: "Pesquisa e fontes",
-        study: "Estudo e aprendizagem",
-        projects: "Projetos",
-        complex: "Cérebro complexo · diário e instruções para IA",
-      })
+      Object.entries(modelTitles)
         .map(
           ([k, t]) =>
             `<button class="item" data-model="${k}">${icon("layers")}${t}</button>`,
@@ -259,7 +252,7 @@ function models() {
     (b) =>
       (b.onclick = () => {
         const k = b.dataset.model;
-        if (k === "blank") return dialog.close();
+        if (k === "blank") return confirmAction("Usar em branco", "<p>Nenhum arquivo será criado. Os arquivos existentes serão preservados.</p>", "Concluir", () => dialog.close());
         return k === "complex" ? createComplexTemplate() : createTemplate(k);
       }),
   );
@@ -296,6 +289,7 @@ function openSettings(required = false, tab = "general") {
   $("#settings-description").textContent = required
     ? state.warning || "Selecione ou crie uma pasta para começar."
     : "Selecione uma pasta existente ou informe um novo caminho.";
+  renderVaults();
   $("#vault-input").value = state.vault || "";
   $$("main,#top").forEach((el) => (el.inert = true));
   $("#close-settings").hidden = $("#cancel-settings").hidden = required;
@@ -310,12 +304,68 @@ function closeSettings() {
   $("#settings-modal").classList.add("hidden");
   $$("main,#top").forEach((el) => (el.inert = false));
 }
+function renderVaults() {
+  const paths = settings.vaults || [];
+  $("#vault-list").previousElementSibling.hidden = paths.length === 0;
+  for (const target of [$("#vault-list"), $("#vault-menu")]) {
+    target.replaceChildren();
+    for (const path of paths) {
+      const row = document.createElement("div");
+      row.className = "vault-row";
+      const open = document.createElement("button");
+      open.className = "item result";
+      const active = state.valid && path === state.vault;
+      open.innerHTML = icon(active ? "check" : "layers") +
+        "<span><strong>" + esc(base(path.replaceAll("\\\\", "/"))) +
+        "</strong><small>" + esc(path) + "</small></span>";
+      open.title = path;
+      open.onclick = () => {
+        $("#vault-menu").hidePopover();
+        if (active) return;
+        openSettings(!state.valid);
+        $("#vault-input").value = path;
+        saveSettings(true);
+      };
+      row.append(open);
+      if (!active && target.id === "vault-list") {
+        const remove = document.createElement("button");
+        remove.textContent = "Descadastrar";
+        remove.onclick = () => changeRegistry(path, true);
+        row.append(remove);
+      }
+      target.append(row);
+    }
+  }
+  const manage = document.createElement("button");
+  manage.className = "item";
+  manage.textContent = "Gerenciar vaults…";
+  manage.onclick = () => {
+    $("#vault-menu").hidePopover();
+    openSettings(!state.valid);
+  };
+  $("#vault-menu").append(manage);
+}
+async function changeRegistry(path, remove = false) {
+  try {
+    const result = await post("/api/registry", {path, remove});
+    settings.vaults = result.vaults;
+    renderVaults();
+    toast(remove ? "Cadastro removido" : "Pasta cadastrada");
+  } catch (e) { toast(e.message); }
+}
+$("#register-vault").onclick = () => changeRegistry($("#vault-input").value.trim());
+$("#vault-menu").addEventListener("beforetoggle", event => {
+  if (event.newState !== "open") return;
+  renderVaults();
+  const bounds = $("#vault").getBoundingClientRect();
+  Object.assign($("#vault-menu").style, {left: bounds.left + "px", top: bounds.bottom + "px"});
+});
 async function chooseFolder() {
   if (window.pywebview?.api?.select_vault)
     return window.pywebview.api.select_vault();
   return prompt("Digite o caminho completo da pasta") || "";
 }
-async function saveSettings() {
+async function saveSettings(registered = false) {
   const button = $("#save-settings");
   if (button.disabled) return;
   if (window.hasChanges())
@@ -327,7 +377,8 @@ async function saveSettings() {
   $(".settings-layout").inert = true;
   try {
     await queue;
-    await post("/api/vault", { path });
+    await post("/api/vault", { path, registered: registered === true });
+    settings.vaults = (await api("/api/settings")).vaults;
     state.valid = false;
     await refresh();
     if (!state.valid) return openSettings(true);
@@ -336,6 +387,7 @@ async function saveSettings() {
     workspace();
   } catch (e) {
     $("#settings-description").textContent = e.message;
+    toast(e.message);
   } finally {
     $(".settings-layout").inert = false;
     button.textContent = state.valid ? label : "Abrir cérebro";
@@ -447,7 +499,7 @@ $("#reset-keys").onclick = () => {
   config({ keys: {} });
   shortcuts();
 };
-$("#settings").onclick = $("#vault").onclick = () => openSettings(!state.valid);
+$("#settings").onclick = () => openSettings(!state.valid);
 $("#cancel-settings").onclick = $("#close-settings").onclick = closeSettings;
 $("#save-settings").onclick = saveSettings;
 $("#vault-input").onkeydown = (e) => {

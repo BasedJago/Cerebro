@@ -247,13 +247,18 @@ class Handler(BaseHTTPRequestHandler):
                 result[k] = json.loads(v)
             except ValueError:
                 continue
+        active = self.server.config["app"].get("vault", "")
+        paths = result.get("vaults", [])
+        if active and Path(active) not in map(Path, paths):
+            paths = [active, *paths]
+        result["vaults"] = paths
         return result
 
     def configure(self, updates, root=None):
         cfg = copy.deepcopy(self.server.config)
         if root:
             cfg["app"]["vault"] = str(root)
-        for key in ("preferences", "views", "workspace", "keys"):
+        for key in ("preferences", "views", "workspace", "keys", "vaults"):
             if key in updates:
                 cfg["settings"][key] = json.dumps(updates[key], ensure_ascii=False)
         save_config(self.server.app_dir / "config.ini", cfg)
@@ -264,13 +269,29 @@ class Handler(BaseHTTPRequestHandler):
         if write and route == "/api/preferences":
             self.configure(args)
             return {}
+        if write and route == "/api/registry":
+            paths = self.settings()["vaults"]
+            if args.get("remove"):
+                target = Path(args["path"])
+                if target == Path(server.config["app"].get("vault", "")):
+                    raise ValueError("Abra outro vault antes de remover este cadastro.")
+                paths = [p for p in paths if Path(p) != target]
+            else:
+                target = validate_folder(args["path"], server.app_dir)
+                if target not in map(Path, paths):
+                    paths.append(str(target))
+            self.configure({"vaults": paths})
+            return {"vaults": paths}
         if write and route == "/api/vault":
-            p = validate_folder(args["path"], server.app_dir, True)
+            p = validate_folder(args["path"], server.app_dir, not args.get("registered"))
             if not os.access(p.parent, os.W_OK) or not os.access(p, os.W_OK):
                 raise PermissionError(
                     "Verifique as permissões da pasta e da pasta pai para criar data.json."
                 )
-            self.configure({}, p)
+            paths = self.settings()["vaults"]
+            if p not in map(Path, paths):
+                paths.append(str(p))
+            self.configure({"vaults": paths}, p)
             server.library = None
             server.undo = None
             return {}

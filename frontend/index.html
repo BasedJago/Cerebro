@@ -38,11 +38,12 @@
     </header>
     <main>
       <aside id="sidebar">
-        <button id="vault" class="item">
+        <button id="vault" class="item" popovertarget="vault-menu">
           <i data-icon="layers"></i
           ><strong id="vault-name">Abrir cérebro</strong
           ><i data-icon="chevron-down"></i>
         </button>
+        <div id="vault-menu" popover aria-label="Vaults cadastrados"></div>
         <button class="primary" id="newnote">
           <i data-icon="plus"></i>Nova nota
         </button>
@@ -155,10 +156,12 @@
                 /><button id="browse-vault">Procurar</button>
               </div>
               <div class="row">
+                <button id="register-vault">Cadastrar pasta</button>
                 <button id="import">Importar pasta</button
                 ><button id="export">Exportar cópia</button
                 ><button id="models">Protótipos</button>
               </div>
+              <h4>Vaults cadastrados</h4><div id="vault-list"></div>
               <div class="settings-info">
                 config.ini, ao lado do programa, guarda o caminho do vault e
                 todas as configurações. data.json fica ao lado do vault e não

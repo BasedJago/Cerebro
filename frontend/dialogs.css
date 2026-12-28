@@ -438,3 +438,9 @@ body.no-motion *:after {
     flex-wrap: wrap;
   }
 }
+
+#vault-menu {position:fixed;margin:4px 0;padding:8px;width:min(390px,90vw);max-height:55vh;overflow:auto;border:1px solid var(--line);border-radius:var(--corner);background:var(--bg);color:var(--ink);box-shadow:var(--shade)}
+.vault-row {display:flex;align-items:center;gap:6px}
+.vault-row .item {flex:1;min-width:0;text-align:left}
+.vault-row small {display:block;overflow-wrap:anywhere;color:var(--muted)}
+#vault-list {max-height:230px;overflow:auto}
