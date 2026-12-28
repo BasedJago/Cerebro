@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ícone do Cérebro</title>
+  <style>
+    :root{font-family:system-ui,"Segoe UI",sans-serif;color:#22243a;background:#f5f6fb}
+    *{box-sizing:border-box}body{margin:0;padding:clamp(18px,4vw,56px)}
+    main{max-width:1100px;margin:auto}header{margin-bottom:28px}h1{margin:0 0 6px;font-size:clamp(26px,4vw,36px);letter-spacing:-.04em}
+    p{color:#60677d;line-height:1.55}section{background:white;border:1px solid #e4e6ef;border-radius:20px;padding:clamp(18px,3vw,30px);box-shadow:0 16px 55px #24234e0a}
+    .grid{display:grid;grid-template-columns:minmax(300px,1fr) minmax(300px,1fr);gap:20px}
+    h2{font-size:19px;margin:0 0 18px}.stage{min-height:340px;display:grid;place-items:center;border-radius:16px;background-color:#eeeef8;background-image:linear-gradient(45deg,#dfe1eb 25%,transparent 25%),linear-gradient(-45deg,#dfe1eb 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#dfe1eb 75%),linear-gradient(-45deg,transparent 75%,#dfe1eb 75%);background-size:24px 24px;background-position:0 0,0 12px,12px -12px,-12px 0;transition:background .2s}
+    .stage.light{background:#fff}.stage.dark{background:#1c2030}.stage svg{width:256px;height:256px;filter:drop-shadow(0 22px 23px #18144936)}
+    .swatches,.sizes,.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.swatches{margin:16px 0 25px}
+    button{cursor:pointer;border:1px solid #dfe1eb;border-radius:10px;background:#fff;padding:10px 14px;color:#292b46;font:inherit}
+    button:hover{border-color:#6658d8;color:#6658d8}button:focus-visible{outline:3px solid #aaa1ff}
+    button[aria-pressed=true]{background:#eeeaff;color:#5145bd;border-color:#aaa1ff}
+    .primary{background:#6658d8;color:#fff;border-color:#6658d8;font-weight:700}.primary:hover{background:#5145bd;color:#fff}
+    .sizes{display:grid;grid-template-columns:repeat(3,1fr);padding:15px;background:#f7f8fc;border-radius:14px}.size{text-align:center;min-width:78px;color:#636a7d;font-size:12px}.size div{height:70px;display:grid;place-items:center}.size svg{display:block}.size:last-child{grid-column:1/-1;margin-top:16px}.size:last-child div{height:264px}
+    label{display:block;font-weight:650;margin:25px 0 10px}textarea{width:100%;min-height:178px;resize:vertical;border:1px solid #dfe1eb;border-radius:12px;background:#fafbfe;color:#292b46;padding:13px;font:13px/1.5 ui-monospace,Consolas,monospace}
+    .actions{margin-top:18px}details{border:1px solid #e4e6ef;border-radius:12px;margin-top:25px;padding:15px}summary{cursor:pointer;font-weight:650}details ol{line-height:1.7;color:#555b70;padding-left:22px}
+    small{color:#6d7385}svg{overflow:visible}
+    @media(max-width:760px){.grid{grid-template-columns:1fr}.stage{min-height:310px}}
+  </style>
+</head>
+<body>
+<main>
+  <header><h1>Ícone do Cérebro</h1><p>Conhecimento em Markdown conectado por relações explícitas. Prévia e exportação local para Windows.</p></header>
+  <div class="grid">
+    <section>
+      <h2>Visualização</h2>
+      <div class="stage" id="stage">
+        <svg id="source" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36" role="img" aria-label="Marca do Cérebro, nós de conhecimento conectados">
+          <rect x="0" y="0" width="36" height="36" rx="10" fill="#6658d8"/>
+          <g stroke="#fff" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10 21 15 10 25 15 21 26 10 21 25 15"/>
+          </g>
+          <g fill="#fff">
+            <circle cx="10" cy="21" r="2.55"/><circle cx="15" cy="10" r="2.15"/>
+            <circle cx="25" cy="15" r="2.55"/><circle cx="21" cy="26" r="1.95"/>
+          </g>
+        </svg>
+      </div>
+      <div class="swatches" aria-label="Fundo da prévia">
+        <button type="button" data-bg="light">Claro</button>
+        <button type="button" data-bg="dark">Escuro</button>
+        <button type="button" data-bg="transparent" aria-pressed="true">Transparente</button>
+      </div>
+      <h2>Tamanhos reais</h2>
+      <div class="sizes" id="sizes"></div>
+    </section>
+    <section>
+      <h2>Exportação</h2>
+      <p>O arquivo ICO contém versões PNG de 16, 32, 48 e 256 pixels. Tudo é produzido neste navegador, sem enviar dados pela internet.</p>
+      <button class="primary" type="button" id="download">Baixar icon.ico</button>
+      <label for="reproduction">Prompt de reprodução</label>
+      <textarea id="reproduction" readonly>Crie um ícone vetorial para um aplicativo local chamado Cérebro, dedicado a organizar notas Markdown e visualizar links reais entre memórias. Use um quadrado roxo #6658D8 com cantos arredondados e uma rede branca central de quatro nós circulares de tamanhos levemente distintos. As linhas devem conectar os nós como um pequeno grafo assimétrico, com traços brancos de espessura visual consistente. Mantenha composição central, formas simples, alto contraste e legibilidade em 16, 32, 48 e 256 pixels. Não use texto, fotos, textura, elementos externos ou marca de outros produtos. Preserve transparência fora do quadrado arredondado.</textarea>
+      <div class="actions"><button type="button" id="copy">Copiar prompt</button><small id="status" role="status"></small></div>
+      <details>
+        <summary>Ver processo de criação</summary>
+        <ol>
+          <li>O Cérebro é um organizador de vaults Markdown com pesquisa, editor e grafo de relações entre notas.</li>
+          <li>O roxo segue o destaque da interface. O branco oferece contraste nos tamanhos da barra de tarefas.</li>
+          <li>A marca existente foi refinada em um quadrado arredondado. Quatro pontos e seus segmentos representam notas ligadas.</li>
+          <li>O SVG é renderizado em quatro canvas e os PNGs são empacotados no formato ICO.</li>
+        </ol>
+      </details>
+    </section>
+  </div>
+</main>
+<script>
+  "use strict";
+  const svg=document.querySelector("#source"),sizes=[16,32,48,256];
+  const source=new XMLSerializer().serializeToString(svg);
+  const status=document.querySelector("#status");
+  document.querySelector("#sizes").innerHTML=sizes.map(n=>'<div class="size"><div><svg width="'+n+'" height="'+n+'" viewBox="0 0 36 36" aria-hidden="true">'+svg.innerHTML+'</svg></div>'+n+' × '+n+'</div>').join("");
+  document.querySelectorAll("[data-bg]").forEach(button=>button.addEventListener("click",()=>{
+    document.querySelector("#stage").className="stage "+(button.dataset.bg==="transparent"?"":button.dataset.bg);
+    document.querySelectorAll("[data-bg]").forEach(b=>b.setAttribute("aria-pressed",String(b===button)));
+  }));
+  document.querySelector("#copy").addEventListener("click",async()=>{
+    const field=document.querySelector("#reproduction");
+    try{await navigator.clipboard.writeText(field.value);status.textContent="Prompt copiado."}
+    catch{field.select();document.execCommand("copy");status.textContent="Prompt copiado."}
+  });
+  function bytes(blob){return blob.arrayBuffer().then(data=>new Uint8Array(data))}
+  function pngForSize(size){
+    return new Promise((resolve,reject)=>{
+      const url=URL.createObjectURL(new Blob([source],{type:"image/svg+xml"}));
+      const image=new Image();
+      image.onload=()=>{
+        const canvas=document.createElement("canvas");canvas.width=canvas.height=size;
+        canvas.getContext("2d").drawImage(image,0,0,size,size);
+        URL.revokeObjectURL(url);
+        canvas.toBlob(blob=>blob?bytes(blob).then(resolve,reject):reject(Error("Falha ao renderizar PNG")),"image/png");
+      };
+      image.onerror=()=>{URL.revokeObjectURL(url);reject(Error("Falha ao ler SVG"))};
+      image.src=url;
+    });
+  }
+  async function createIcon(){
+    const images=await Promise.all(sizes.map(pngForSize));
+    const header=6+16*images.length;
+    const total=header+images.reduce((sum,image)=>sum+image.length,0);
+    const buffer=new ArrayBuffer(total),view=new DataView(buffer),out=new Uint8Array(buffer);
+    view.setUint16(2,1,true);view.setUint16(4,images.length,true);
+    let offset=header;
+    images.forEach((image,i)=>{
+      const pos=6+16*i;
+      out[pos]=sizes[i]===256?0:sizes[i];out[pos+1]=out[pos];
+      view.setUint16(pos+4,1,true);view.setUint16(pos+6,32,true);
+      view.setUint32(pos+8,image.length,true);view.setUint32(pos+12,offset,true);
+      out.set(image,offset);offset+=image.length;
+    });
+    return new Blob([buffer],{type:"image/x-icon"});
+  }
+  document.querySelector("#download").addEventListener("click",async()=>{
+    const button=document.querySelector("#download");button.disabled=true;status.textContent="Gerando ícone…";
+    try{
+      const blob=await createIcon(),url=URL.createObjectURL(blob);
+      const link=document.createElement("a");link.href=url;link.download="icon.ico";link.click();
+      setTimeout(()=>URL.revokeObjectURL(url),10000);status.textContent="icon.ico pronto.";
+    }catch(error){status.textContent=error.message}
+    finally{button.disabled=false}
+  });
+</script>
+</body>
+</html>

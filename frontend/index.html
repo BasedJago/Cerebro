@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="session" content="__SESSION__" />
+    <title>Cérebro</title>
+    <link rel="icon" href="mark.svg" />
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="dialogs.css" />
+  </head>
+  <body>
+    <header id="top">
+      <div class="brand">
+        <svg viewBox="0 0 36 36" aria-hidden="true">
+          <rect width="36" height="36" rx="11" fill="var(--accent)" />
+          <g stroke="white" fill="white" stroke-width="1.7">
+            <path fill="none" d="M10 21 15 10 25 15 21 26 10 21 25 15" />
+            <circle cx="10" cy="21" r="2.6" />
+            <circle cx="15" cy="10" r="2" />
+            <circle cx="25" cy="15" r="2.5" />
+            <circle cx="21" cy="26" r="1.6" />
+          </g></svg
+        >Cérebro
+      </div>
+      <button id="side" title="Alternar navegação">
+        <i data-icon="panel-left"></i>
+      </button>
+      <button id="search" class="search">
+        <i data-icon="search"></i>Pesquisar no cérebro<kbd>Ctrl K</kbd>
+      </button>
+      <button id="commands" title="Comandos">
+        <i data-icon="command"></i>
+      </button>
+      <button id="settings" title="Configurações">
+        <i data-icon="settings"></i>
+      </button>
+    </header>
+    <main>
+      <aside id="sidebar">
+        <button id="vault" class="item">
+          <i data-icon="layers"></i
+          ><strong id="vault-name">Abrir cérebro</strong
+          ><i data-icon="chevron-down"></i>
+        </button>
+        <button class="primary" id="newnote">
+          <i data-icon="plus"></i>Nova nota
+        </button>
+        <nav id="pages"></nav>
+        <div class="caption">
+          Arquivos<button id="sort" title="Ordenar">
+            <i data-icon="sliders-horizontal"></i></button
+          ><button id="newfolder" title="Nova pasta">
+            <i data-icon="folder-plus"></i>
+          </button>
+        </div>
+        <div id="tree"></div>
+        <button id="status" title="Atualizar arquivos e vínculos">
+          Lendo arquivos…
+        </button>
+      </aside>
+      <section id="stage">
+        <div id="tabs"></div>
+        <div id="page">
+          <div class="opening" role="status">
+            <img src="mark.svg" width="46" height="46" alt="" />
+            <strong>Abrindo o cérebro</strong>
+            <span>Lendo notas e verificando ligações…</span>
+            <progress aria-label="Organizando as notas"></progress>
+          </div>
+        </div>
+        <article id="editor" hidden>
+          <div id="editbar" class="row">
+            <div id="crumbs"></div>
+            <button id="favorite" title="Favorito"></button
+            ><button id="filemenu" title="Ações da nota">
+              <i data-icon="ellipsis"></i></button
+            ><button id="context-btn" title="Contexto">
+              <i data-icon="panel-right"></i>
+            </button>
+          </div>
+          <div id="editbody">
+            <section id="paper">
+              <div class="row tools">
+                <div class="segments">
+                  <button data-mode="edit">Editar</button
+                  ><button data-mode="split">Dividir</button
+                  ><button data-mode="read">Ler</button>
+                </div>
+                <div id="formats"></div>
+                <button id="save" class="primary">Salvar</button>
+              </div>
+              <div id="sheets">
+                <textarea
+                  id="content"
+                  spellcheck="true"
+                  aria-label="Texto Markdown"
+                ></textarea>
+                <div id="preview" class="prose"></div>
+              </div>
+              <footer>
+                <span id="saved" role="status"></span><span id="words"></span>
+              </footer>
+            </section>
+            <aside id="context"></aside>
+          </div>
+        </article>
+      </section>
+    </main>
+    <dialog id="dialog"></dialog>
+    <div id="toast" role="status"></div>
+    <div
+      id="settings-modal"
+      class="modal hidden"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="settings-title"
+    >
+      <div class="modal-card settings-card">
+        <button id="close-settings" class="modal-close" aria-label="Fechar">
+          ×
+        </button>
+        <div class="settings-heading">
+          <div class="modal-icon"><i data-icon="settings"></i></div>
+          <div>
+            <h2 id="settings-title">Configurações</h2>
+            <p>Organize seu espaço de trabalho e personalize o Cérebro.</p>
+          </div>
+        </div>
+        <div class="settings-layout">
+          <nav class="settings-nav" aria-label="Seções de configurações">
+            <button class="settings-tab active" data-setting-tab="general">
+              Geral</button
+            ><button class="settings-tab" data-setting-tab="appearance">
+              Aparência</button
+            ><button class="settings-tab" data-setting-tab="memory">
+              Visualizações</button
+            ><button class="settings-tab" data-setting-tab="editor-settings">
+              Editor</button
+            ><button class="settings-tab" data-setting-tab="shortcuts">
+              Atalhos
+            </button>
+          </nav>
+          <div class="settings-pages">
+            <section class="settings-page active" data-setting-page="general">
+              <h3>Vault</h3>
+              <p id="settings-description">
+                Escolha a pasta que contém suas notas Markdown.
+              </p>
+              <label for="vault-input">Local do vault</label>
+              <div class="path-row">
+                <input
+                  id="vault-input"
+                  placeholder="Selecione uma pasta…"
+                /><button id="browse-vault">Procurar</button>
+              </div>
+              <div class="row">
+                <button id="import">Importar pasta</button
+                ><button id="export">Exportar cópia</button
+                ><button id="models">Protótipos</button>
+              </div>
+              <div class="settings-info">
+                config.ini, ao lado do programa, guarda o caminho do vault e
+                todas as configurações. data.json fica ao lado do vault e não
+                guarda preferências do aplicativo.
+              </div>
+            </section>
+            <section class="settings-page" data-setting-page="appearance">
+              <h3>Aparência</h3>
+              <p>
+                Personalize a interface. As mudanças aparecem imediatamente e
+                ficam salvas no programa.
+              </p>
+              <div class="appearance-grid">
+                <label class="setting-control"
+                  >Tema<select id="pref-theme">
+                    <option value="light">Claro</option>
+                    <option value="dark">Escuro</option>
+                    <option value="system">Seguir sistema</option>
+                  </select></label
+                >
+                <label class="setting-control"
+                  >Cor de destaque
+                  <div class="color-control">
+                    <input type="color" id="pref-accent" /><span
+                      id="accent-value"
+                    ></span></div
+                ></label>
+                <label class="setting-control"
+                  >Fonte da interface<select id="pref-ui-font">
+                    <option value="system">Sistema</option>
+                    <option value="Inter, sans-serif">Inter</option>
+                    <option value="Arial, sans-serif">Arial</option>
+                    <option value="Georgia, serif">Georgia</option>
+                    <option value="Verdana, sans-serif">Verdana</option>
+                  </select></label
+                >
+                <label class="setting-control"
+                  >Tamanho da interface <output id="ui-size-value"></output
+                  ><input
+                    type="range"
+                    id="pref-ui-size"
+                    min="12"
+                    max="18"
+                    step="1"
+                /></label>
+                <label class="setting-control"
+                  >Densidade<select id="pref-density">
+                    <option value="compact">Compacta</option>
+                    <option value="comfortable">Confortável</option>
+                    <option value="spacious">Espaçosa</option>
+                  </select></label
+                >
+                <label class="setting-control"
+                  >Estilo de superfície<select id="pref-surface">
+                    <option value="soft">Suave</option>
+                    <option value="plain">Lisa</option>
+                    <option value="glass">Translúcida</option>
+                  </select></label
+                >
+                <label class="setting-control"
+                  >Arredondamento <output id="radius-value"></output
+                  ><input
+                    type="range"
+                    id="pref-radius"
+                    min="4"
+                    max="22"
+                    step="1"
+                /></label>
+                <label class="setting-control"
+                  >Largura da navegação <output id="sidebar-value"></output
+                  ><input
+                    type="range"
+                    id="pref-sidebar"
+                    min="190"
+                    max="360"
+                    step="5"
+                /></label>
+                <label class="setting-control"
+                  >Largura do painel contextual
+                  <output id="right-value"></output
+                  ><input
+                    type="range"
+                    id="pref-right"
+                    min="210"
+                    max="390"
+                    step="5"
+                /></label>
+                <label class="setting-control check-control"
+                  ><input type="checkbox" id="pref-motion" /> Animações
+                  suaves</label
+                >
+                <label class="setting-control check-control"
+                  ><input type="checkbox" id="pref-gradient" /> Usar fundos com
+                  gradiente</label
+                >
+              </div>
+              <div class="appearance-preview">
+                <span>PRÉVIA</span>
+                <div class="preview-card">
+                  <i></i><b>Memória conectada</b
+                  ><small>Uma nota Markdown no seu vault</small
+                  ><span class="primary">Destaque</span>
+                </div>
+              </div>
+              <button id="reset-appearance" class="reset-button">
+                Restaurar aparência padrão
+              </button>
+            </section>
+            <section class="settings-page" data-setting-page="memory">
+              <h3>Visualizações da memória</h3>
+              <p>
+                Marque os modos que deseja ver em Explorar memória. A ordem das
+                opções controla a ordem de exibição.
+              </p>
+              <div class="settings-views"><div id="viz-options"></div></div>
+            </section>
+            <section class="settings-page" data-setting-page="editor-settings">
+              <h3>Editor</h3>
+              <p>Defina a leitura e a largura do texto Markdown.</p>
+              <div class="appearance-grid">
+                <label class="setting-control"
+                  >Fonte do editor<select id="pref-editor-font">
+                    <option value="mono">Monoespaçada</option>
+                    <option value="system">Sistema</option>
+                    <option value="Georgia, serif">Georgia</option>
+                    <option value="Arial, sans-serif">Arial</option>
+                  </select></label
+                ><label class="setting-control"
+                  >Tamanho do texto <output id="editor-size-value"></output
+                  ><input
+                    type="range"
+                    id="pref-editor-size"
+                    min="12"
+                    max="22"
+                    step="1" /></label
+                ><label class="setting-control"
+                  >Altura de linha <output id="line-value"></output
+                  ><input
+                    type="range"
+                    id="pref-line"
+                    min="14"
+                    max="24"
+                    step="1" /></label
+                ><label class="setting-control"
+                  >Largura máxima do texto
+                  <output id="editor-width-value"></output
+                  ><input
+                    type="range"
+                    id="pref-editor-width"
+                    min="560"
+                    max="1200"
+                    step="20"
+                /></label>
+              </div>
+            </section>
+            <section class="settings-page" data-setting-page="shortcuts">
+              <h3>Atalhos</h3>
+              <p>
+                Selecione o comando e pressione Ctrl ou Alt com a tecla
+                desejada.
+              </p>
+              <div id="key-list"></div>
+              <button id="reset-keys">Restaurar atalhos</button>
+            </section>
+          </div>
+        </div>
+        <div class="settings-footer">
+          <small>Todas as configurações são salvas em config.ini.</small
+          ><button id="cancel-settings">Fechar</button
+          ><button id="save-settings" class="primary">Abrir pasta</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="templates.js"></script>
+    <script src="graph.js"></script>
+    <script src="visualizations.js"></script>
+    <script src="settings-ui.js"></script>
+    <script src="workspace.js"></script>
+    <script src="editor.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
